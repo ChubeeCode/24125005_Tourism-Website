@@ -1,0 +1,41 @@
+# Environment variables (contains sensitive API keys)
+.env
+
+# Firebase credentials (contains sensitive keys)
+firebase-credentials.json
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+fastapi.log
+ngrok.log
+.pids
+
+# Hugging Face cache (optional - model files are large)
+# .cache/
+
+# Ngrok
+ngrok

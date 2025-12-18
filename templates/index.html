@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Website - Du lịch thông minh</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.25);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: visible;
+            z-index: 10;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 15s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 500px 1fr;
+            gap: 25px;
+            padding: 25px;
+            min-height: 700px;
+        }
+
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            max-height: calc(100vh - 200px);
+            padding-right: 10px;
+        }
+
+        .left-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .left-panel::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .left-panel::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        .search-section, .weather-section, .translate-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .search-section:hover, .weather-section:hover, .translate-section:hover {
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .search-section h2, .weather-section h2, .translate-section h2 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            font-size: 1.6em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"], textarea {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input[type="text"]:focus, textarea:focus, select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        button {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        #map {
+            height: 100%;
+            min-height: 700px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            border: 3px solid white;
+        }
+
+        .pois-list {
+            margin-top: 15px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .pois-list h3 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .poi-item {
+            background: white;
+            padding: 18px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .poi-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+            border-left-width: 8px;
+        }
+
+        .poi-item h3 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .poi-item p {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .weather-info {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 25px;
+            align-items: center;
+            margin-top: 15px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .weather-icon img {
+            width: 100px;
+            height: 100px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+        }
+
+        .weather-details {
+            display: grid;
+            gap: 10px;
+        }
+
+        .weather-details p {
+            color: #333;
+            font-size: 1.05em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .temperature {
+            font-size: 2.5em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .translate-section textarea {
+            width: 100%;
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .translation-result {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            border-left: 5px solid #764ba2;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .translation-result h3 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .translation-result p {
+            color: #333;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            padding: 30px;
+            font-style: italic;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .error {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            color: #c62828;
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 15px;
+            border-left: 5px solid #c62828;
+            box-shadow: 0 3px 10px rgba(198, 40, 40, 0.1);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+
+        .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .leaflet-popup-content {
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Fix Leaflet controls z-index */
+        .leaflet-control-zoom,
+        .leaflet-control-attribution {
+            z-index: 1000 !important;
+        }
+
+        .leaflet-top,
+        .leaflet-bottom {
+            z-index: 1000 !important;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            #map {
+                min-height: 500px;
+            }
+
+            .left-panel {
+                max-height: none;
+            }
+
+            header h1 {
+                font-size: 2em;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                border-radius: 16px;
+            }
+
+            header {
+                padding: 30px 20px;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            header p {
+                font-size: 1em;
+            }
+
+            .main-content {
+                padding: 15px;
+                gap: 15px;
+            }
+
+            .search-section, .weather-section, .translate-section {
+                padding: 20px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        /* Authentication Modal Styles */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            z-index: 100000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .auth-modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.4s ease-out;
+            overflow: hidden;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .auth-modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            position: relative;
+        }
+
+        .auth-modal-header h2 {
+            margin: 0;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+
+        .auth-modal-body {
+            padding: 30px;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            line-height: 1;
+        }
+
+        .close-modal:hover {
+            transform: scale(1.2) rotate(90deg);
+        }
+
+        .google-signin-btn {
+            width: 100%;
+            padding: 16px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            color: #333;
+        }
+
+        .google-signin-btn:hover {
+            background: #f8f9fa;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .google-signin-btn img {
+            width: 24px;
+            height: 24px;
+        }
+
+        .user-profile {
+            display: none;
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            z-index: 9999;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .user-menu {
+            display: none;
+            position: fixed;
+            top: 75px;
+            right: 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+            padding: 20px;
+            min-width: 250px;
+            animation: slideDown 0.3s ease-out;
+            z-index: 99999;
+            border: 2px solid rgba(102, 126, 234, 0.1);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-menu.show {
+            display: block;
+        }
+
+        .user-info {
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .user-info p {
+            margin: 8px 0;
+            color: #333;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .user-info .user-email {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.95em;
+            word-break: break-all;
+        }
+
+        .user-info .user-name {
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 4px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(255, 107, 107, 0.2);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+            background: linear-gradient(135deg, #ee5a6f 0%, #ff6b6b 100%);
+        }
+
+        .logout-btn:active {
+            transform: translateY(0);
+        }
+
+        .auth-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            z-index: 1000;
+            padding: 12px 24px;
+            background: white;
+            color: #667eea;
+            border: 2px solid white;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .auth-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Chatbox Styles */
+        .chatbox-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10000;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .chatbox-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chatbox-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .chatbox-window {
+            display: none;
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 380px;
+            height: 550px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chatbox-window.open {
+            display: flex;
+        }
+
+        .chatbox-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbox-header h3 {
+            margin: 0;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .chatbox-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+
+        .chatbox-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .chatbox-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .chatbox-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chatbox-messages::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .chat-message {
+            margin-bottom: 15px;
+            animation: messageSlide 0.3s ease-out;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-message.user {
+            text-align: right;
+        }
+
+        .chat-bubble {
+            display: inline-block;
+            padding: 12px 16px;
+            border-radius: 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .chat-message.user .chat-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-message.bot .chat-bubble {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .poi-suggestion {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            margin: 8px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .poi-suggestion:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            border-left-color: #764ba2;
+        }
+
+        .poi-suggestion h4 {
+            margin: 0 0 5px 0;
+            color: #667eea;
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .poi-suggestion p {
+            margin: 3px 0;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .chatbox-input {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .chatbox-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chatbox-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9em;
+            transition: border-color 0.3s;
+        }
+
+        .chatbox-input input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .chatbox-send {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .chatbox-send:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .chatbox-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .chat-suggestions {
+            padding: 10px 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .suggestion-chip {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px 5px 5px 0;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .suggestion-chip:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .typing-indicator {
+            display: inline-flex;
+            gap: 4px;
+            padding: 15px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #999;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Modal -->
+    <div id="authModal" class="auth-modal">
+        <div class="auth-modal-content">
+            <div class="auth-modal-header">
+                <h2>🔐 Đăng nhập</h2>
+                <span class="close-modal" onclick="closeAuthModal()">&times;</span>
+            </div>
+            <div class="auth-modal-body">
+                <button class="google-signin-btn" onclick="signInWithGoogle()">
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                    Đăng nhập với Google
+                </button>
+                <p style="text-align: center; color: #999; margin-top: 20px; font-size: 0.9em;">
+                    Đăng nhập để lưu địa điểm yêu thích và trải nghiệm đầy đủ tính năng
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <!-- Auth Button (shown when logged out) -->
+            <button id="authBtn" class="auth-btn" onclick="openAuthModal()">
+                🔓 Đăng nhập
+            </button>
+
+            <!-- User Profile (shown when logged in) -->
+            <div id="userProfile" class="user-profile">
+                <img id="userAvatar" class="user-avatar" onclick="toggleUserMenu()" src="" alt="User">
+            </div>
+
+            <h1>🌍 Travel Website</h1>
+            <p>Khám phá địa điểm du lịch với thông tin thời tiết và dịch thuật</p>
+        </header>
+
+        <!-- User Menu Dropdown (outside header for proper z-index stacking) -->
+        <div id="userMenu" class="user-menu">
+            <div class="user-info">
+                <p class="user-email" id="userEmail"></p>
+                <p class="user-name" id="userName"></p>
+            </div>
+            <button class="logout-btn" onclick="signOut()">🚪 Đăng xuất</button>
+        </div>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <!-- Search Section -->
+                <div class="search-section">
+                    <h2>📍 Tìm kiếm địa điểm</h2>
+                    <div class="input-group">
+                        <input type="text" id="locationInput" placeholder="Nhập tên địa điểm (VD: Paris, Tokyo, Hanoi...)">
+                        <button onclick="searchLocation()">Tìm kiếm</button>
+                    </div>
+                    
+                    <!-- Advanced Search Options -->
+                    <div style="margin-top: 15px; padding: 20px; background: white; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                        <h3 style="font-size: 1.1em; margin-bottom: 15px; color: #667eea; font-weight: 600;">🎯 Tùy chỉnh tìm kiếm</h3>
+                        
+                        <div style="display: grid; gap: 15px;">
+                            <div>
+                                <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #333; font-size: 0.9em;">Loại địa điểm:</label>
+                                <select id="poiTypeSelect" style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1em; font-family: 'Poppins', sans-serif; background: white; cursor: pointer; transition: all 0.3s ease;">
+                                    <option value="all">🌍 Tất cả</option>
+                                    <option value="cafe">☕ Cafe</option>
+                                    <option value="restaurant">🍽️ Nhà hàng</option>
+                                    <option value="resort">🏖️ Resort / Khách sạn</option>
+                                    <option value="viewpoint">👁️ Điểm ngắm cảnh</option>
+                                    <option value="museum">🏛️ Bảo tàng / Triển lãm</option>
+                                    <option value="attraction">⭐ Điểm tham quan</option>
+                                    <option value="monument">🗿 Di tích lịch sử</option>
+                                    <option value="park">🌳 Công viên</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #333; font-size: 0.9em;">Số lượng POI (1-20):</label>
+                                <input type="number" id="maxPoisInput" min="1" max="20" value="5" style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1em; font-family: 'Poppins', sans-serif;">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="poisList" class="pois-list"></div>
+                </div>
+
+                <!-- Weather Section -->
+                <div class="weather-section">
+                    <h2>🌤️ Thông tin thời tiết</h2>
+                    <div id="weatherInfo"></div>
+                </div>
+
+                <!-- Translation Section -->
+                <div class="translate-section">
+                    <h2>🔤 Dịch Anh - Việt</h2>
+                    <textarea id="translateInput" placeholder="Nhập văn bản tiếng Anh cần dịch..."></textarea>
+                    <button onclick="translateText()" style="margin-top: 15px; width: 100%;">Dịch sang Tiếng Việt</button>
+                    <div id="translationResult"></div>
+                </div>
+            </div>
+
+            <!-- Map Section -->
+            <div>
+                <div id="map"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbox -->
+    <div class="chatbox-container">
+        <button class="chatbox-toggle" onclick="toggleChatbox()" id="chatboxToggle">
+            💬
+        </button>
+        <div class="chatbox-window" id="chatboxWindow">
+            <div class="chatbox-header">
+                <h3>🤖 AI Travel Assistant</h3>
+                <button class="chatbox-close" onclick="toggleChatbox()">×</button>
+            </div>
+            <div class="chat-suggestions">
+                <div class="suggestion-chip" onclick="sendQuickMessage('Tìm 5 quán cafe ở Paris')">☕ Cafe ở Paris</div>
+                <div class="suggestion-chip" onclick="sendQuickMessage('Gợi ý 10 resort ở Bali')">🏖️ Resort Bali</div>
+                <div class="suggestion-chip" onclick="sendQuickMessage('Điểm ngắm cảnh ở Tokyo')">🗼 Tokyo sights</div>
+            </div>
+            <div class="chatbox-messages" id="chatboxMessages">
+                <div class="chat-message bot">
+                    <div class="chat-bubble">
+                        👋 Xin chào! Tôi có thể giúp bạn tìm địa điểm du lịch.<br><br>
+                        Hãy cho tôi biết:<br>
+                        • Địa điểm bạn muốn đến<br>
+                        • Số lượng POI<br>
+                        • Loại địa điểm (cafe, resort, ngắm cảnh...)<br><br>
+                        Ví dụ: "Tìm 5 quán cafe ở Paris"
+                    </div>
+                </div>
+            </div>
+            <div class="chatbox-input">
+                <div class="chatbox-input-wrapper">
+                    <input type="text" id="chatboxInput" placeholder="Nhập tin nhắn..." onkeypress="if(event.key==='Enter') sendChatboxMessage()">
+                    <button class="chatbox-send" onclick="sendChatboxMessage()" id="chatboxSend">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Firebase Configuration - Loaded from backend
+        let firebaseConfig = {};
+        
+        // Fetch Firebase config from backend
+        (async function initFirebase() {
+            try {
+                const response = await fetch('/api/firebase-config');
+                if (response.ok) {
+                    firebaseConfig = await response.json();
+                    // Initialize Firebase
+                    firebase.initializeApp(firebaseConfig);
+                    console.log('✅ Firebase initialized');
+                } else {
+                    console.error('⚠️ Could not load Firebase config');
+                }
+            } catch (error) {
+                console.error('⚠️ Firebase initialization error:', error);
+            }
+        })();
+        const auth = firebase.auth();
+
+        // Google Auth Provider
+        const googleProvider = new firebase.auth.GoogleAuthProvider();
+
+        // Current user state
+        let currentUser = null;
+
+        // Auth state observer
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUser = user;
+                showUserProfile(user);
+                console.log('User signed in:', user.email);
+            } else {
+                currentUser = null;
+                showAuthButton();
+                console.log('User signed out');
+            }
+        });
+
+        // Sign in with Google
+        async function signInWithGoogle() {
+            try {
+                const result = await auth.signInWithPopup(googleProvider);
+                const user = result.user;
+                
+                // Get ID token for backend verification
+                const idToken = await user.getIdToken();
+                
+                // Verify token with backend
+                const response = await fetch('/api/auth/verify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ idToken: idToken })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    console.log('Authentication successful:', data);
+                    closeAuthModal();
+                    alert(`Chào mừng ${user.displayName || user.email}! Đăng nhập thành công.`);
+                } else {
+                    console.error('Token verification failed:', data);
+                    alert('Xác thực thất bại. Vui lòng thử lại.');
+                    await auth.signOut();
+                }
+            } catch (error) {
+                console.error('Sign in error:', error);
+                let errorMessage = 'Đăng nhập thất bại. ';
+                
+                switch (error.code) {
+                    case 'auth/popup-closed-by-user':
+                        errorMessage += 'Bạn đã đóng cửa sổ đăng nhập.';
+                        break;
+                    case 'auth/cancelled-popup-request':
+                        errorMessage += 'Yêu cầu đăng nhập bị hủy.';
+                        break;
+                    case 'auth/popup-blocked':
+                        errorMessage += 'Trình duyệt đã chặn cửa sổ đăng nhập. Vui lòng cho phép popup.';
+                        break;
+                    default:
+                        errorMessage += error.message;
+                }
+                
+                alert(errorMessage);
+            }
+        }
+
+        // Sign out
+        async function signOut() {
+            try {
+                await auth.signOut();
+                alert('Đã đăng xuất thành công!');
+                toggleUserMenu(); // Close the menu
+            } catch (error) {
+                console.error('Sign out error:', error);
+                alert('Đăng xuất thất bại. Vui lòng thử lại.');
+            }
+        }
+
+        // Show user profile
+        function showUserProfile(user) {
+            document.getElementById('authBtn').style.display = 'none';
+            document.getElementById('userProfile').style.display = 'block';
+            
+            const avatar = user.photoURL || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(user.displayName || user.email) + '&background=667eea&color=fff';
+            document.getElementById('userAvatar').src = avatar;
+            document.getElementById('userEmail').textContent = user.email;
+            document.getElementById('userName').textContent = user.displayName || 'Người dùng';
+        }
+
+        // Show auth button
+        function showAuthButton() {
+            document.getElementById('authBtn').style.display = 'block';
+            document.getElementById('userProfile').style.display = 'none';
+        }
+
+        // Toggle user menu
+        function toggleUserMenu() {
+            const menu = document.getElementById('userMenu');
+            menu.classList.toggle('show');
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const userProfile = document.getElementById('userProfile');
+            const userMenu = document.getElementById('userMenu');
+            
+            if (userProfile && !userProfile.contains(event.target)) {
+                userMenu.classList.remove('show');
+            }
+        });
+
+        // Modal functions
+        function openAuthModal() {
+            document.getElementById('authModal').style.display = 'block';
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('authModal');
+            if (event.target === modal) {
+                closeAuthModal();
+            }
+        }
+
+        // Initialize map
+        let map = L.map('map').setView([21.0285, 105.8542], 13); // Default to Hanoi
+        let markers = [];
+        let FASTAPI_BACKEND_URL = 'http://localhost:8000'; // Will be updated dynamically
+
+        // Fetch FastAPI backend URL on page load
+        (async function initBackendURL() {
+            try {
+                const response = await fetch('/api/backend-url');
+                if (response.ok) {
+                    const data = await response.json();
+                    FASTAPI_BACKEND_URL = data.backend_url;
+                    console.log('🌐 FastAPI Backend URL:', FASTAPI_BACKEND_URL);
+                    if (data.use_ngrok) {
+                        console.log('✅ Using ngrok tunnel for public API access');
+                    }
+                }
+            } catch (error) {
+                console.warn('⚠️ Using default localhost URL:', error);
+            }
+        })();
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Custom marker icons
+        const mainIcon = L.divIcon({
+            html: '<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 3px solid white; box-shadow: 0 3px 10px rgba(0,0,0,0.3);"></div>',
+            className: 'custom-div-icon',
+            iconSize: [30, 30],
+            iconAnchor: [15, 30]
+        });
+
+        const poiIcon = L.divIcon({
+            html: '<div style="background: #ff6b6b; width: 24px; height: 24px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3);"></div>',
+            className: 'custom-div-icon',
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+        });
+
+        async function searchLocation() {
+            const location = document.getElementById('locationInput').value.trim();
+            const maxPois = parseInt(document.getElementById('maxPoisInput').value) || 5;
+            const poiType = document.getElementById('poiTypeSelect').value;
+            
+            if (!location) {
+                alert('Vui lòng nhập tên địa điểm!');
+                return;
+            }
+
+            // Clear previous markers
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+
+            // Show loading with custom message
+            const typeText = document.getElementById('poiTypeSelect').selectedOptions[0].text;
+            document.getElementById('poisList').innerHTML = `<div class="loading">🔍 Đang tìm ${maxPois} địa điểm ${typeText}...</div>`;
+            document.getElementById('weatherInfo').innerHTML = '<div class="loading">☁️ Đang tải thông tin thời tiết...</div>';
+
+            try {
+                // Get POIs with custom parameters
+                const poisResponse = await fetch('/api/pois', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        location: location,
+                        max_pois: maxPois,
+                        poi_type: poiType
+                    })
+                });
+
+                const poisData = await poisResponse.json();
+
+                if (!poisResponse.ok) {
+                    throw new Error(poisData.error || 'Không thể tìm thấy địa điểm');
+                }
+
+                // Center map on location
+                map.setView([poisData.location.lat, poisData.location.lon], 13);
+
+                // Add main location marker
+                const mainMarker = L.marker([poisData.location.lat, poisData.location.lon], { icon: mainIcon })
+                    .addTo(map)
+                    .bindPopup(`<div style="font-weight: 600; color: #667eea; font-size: 16px;">${poisData.location.name}</div><p style="margin-top: 5px; color: #666;">📍 Địa điểm chính</p>`)
+                    .openPopup();
+                markers.push(mainMarker);
+
+                // Display POIs
+                const typeText = document.getElementById('poiTypeSelect').selectedOptions[0].text;
+                let poisHTML = `<h3>📌 ${poisData.pois.length} ${typeText} gần đây:</h3>`;
+                
+                if (poisData.pois.length === 0) {
+                    poisHTML += '<p style="color: #999; text-align: center; padding: 20px;">Không tìm thấy địa điểm phù hợp. Thử thay đổi loại địa điểm hoặc tăng số lượng POI.</p>';
+                } else {
+                    poisData.pois.forEach((poi, index) => {
+                        const typeEmoji = {
+                            'museum': '🏛️',
+                            'attraction': '⭐',
+                            'monument': '🗿',
+                            'viewpoint': '👁️',
+                            'restaurant': '🍽️',
+                            'cafe': '☕',
+                            'hotel': '🏨',
+                            'park': '🌳'
+                        };
+
+                        poisHTML += `
+                            <div class="poi-item" onclick="focusMarker(${index + 1})">
+                                <h3>${index + 1}. ${poi.name}</h3>
+                                <p>📏 ${poi.distance_km} km</p>
+                                <p>${typeEmoji[poi.type] || '📍'} ${poi.type}</p>
+                            </div>
+                        `;
+
+                        // Add POI marker
+                        const poiMarker = L.marker([poi.lat, poi.lon], { icon: poiIcon })
+                            .addTo(map)
+                            .bindPopup(`
+                                <div style="font-weight: 600; color: #667eea; font-size: 15px;">${poi.name}</div>
+                                <p style="margin-top: 5px; color: #666;">📏 ${poi.distance_km} km</p>
+                                <p style="color: #666;">${typeEmoji[poi.type] || '📍'} ${poi.type}</p>
+                            `);
+                        markers.push(poiMarker);
+                    });
+                }
+
+                document.getElementById('poisList').innerHTML = poisHTML;
+
+                // Get weather
+                const weatherResponse = await fetch('/api/weather', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        location: location,
+                        lat: poisData.location.lat,
+                        lon: poisData.location.lon
+                    })
+                });
+
+                const weatherData = await weatherResponse.json();
+
+                if (weatherResponse.ok) {
+                    const weatherHTML = `
+                        <div class="weather-info">
+                            <div class="weather-icon">
+                                <img src="http://openweathermap.org/img/wn/${weatherData.icon}@4x.png" alt="Weather icon">
+                            </div>
+                            <div class="weather-details">
+                                <p class="temperature">${Math.round(weatherData.temperature)}°C</p>
+                                <p style="font-weight: 600; font-size: 1.1em;">${weatherData.location}</p>
+                                <p>🌡️ Cảm giác như: <strong>${Math.round(weatherData.feels_like)}°C</strong></p>
+                                <p>💧 Độ ẩm: <strong>${weatherData.humidity}%</strong></p>
+                                <p>💨 Gió: <strong>${weatherData.wind_speed} m/s</strong></p>
+                                <p>☁️ <strong>${weatherData.description}</strong></p>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('weatherInfo').innerHTML = weatherHTML;
+                } else {
+                    document.getElementById('weatherInfo').innerHTML = `<div class="error">⚠️ ${weatherData.error}</div>`;
+                }
+
+            } catch (error) {
+                document.getElementById('poisList').innerHTML = `<div class="error">⚠️ Lỗi: ${error.message}</div>`;
+                document.getElementById('weatherInfo').innerHTML = '';
+            }
+        }
+
+        function focusMarker(index) {
+            if (markers[index]) {
+                markers[index].openPopup();
+                map.setView(markers[index].getLatLng(), 15);
+            }
+        }
+
+        async function translateText() {
+            const text = document.getElementById('translateInput').value.trim();
+            
+            if (!text) {
+                alert('Vui lòng nhập văn bản cần dịch!');
+                return;
+            }
+
+            document.getElementById('translationResult').innerHTML = '<div class="loading">🔄 Đang dịch...</div>';
+
+            try {
+                const response = await fetch('/api/translate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Không thể dịch văn bản');
+                }
+
+                const resultHTML = `
+                    <div class="translation-result">
+                        <h3>✅ Kết quả dịch:</h3>
+                        <p>${data.translated}</p>
+                    </div>
+                `;
+                document.getElementById('translationResult').innerHTML = resultHTML;
+
+            } catch (error) {
+                document.getElementById('translationResult').innerHTML = `<div class="error">⚠️ Lỗi: ${error.message}</div>`;
+            }
+        }
+
+        // Allow Enter key to search
+        document.getElementById('locationInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchLocation();
+            }
+        });
+
+        // Allow Enter key to translate (Ctrl+Enter for new line)
+        document.getElementById('translateInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey) {
+                e.preventDefault();
+                translateText();
+            }
+        });
+
+        // ============ CHATBOX FUNCTIONS ============
+        
+        let chatboxOpen = false;
+        let currentPOIs = [];
+
+        function toggleChatbox() {
+            chatboxOpen = !chatboxOpen;
+            const chatbox = document.getElementById('chatboxWindow');
+            const toggle = document.getElementById('chatboxToggle');
+            
+            if (chatboxOpen) {
+                chatbox.classList.add('open');
+                toggle.textContent = '×';
+                toggle.style.fontSize = '36px';
+            } else {
+                chatbox.classList.remove('open');
+                toggle.textContent = '💬';
+                toggle.style.fontSize = '28px';
+            }
+        }
+
+        function addChatMessage(message, isUser = false) {
+            const messagesContainer = document.getElementById('chatboxMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${isUser ? 'user' : 'bot'}`;
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'chat-bubble';
+            bubbleDiv.innerHTML = message;
+            
+            messageDiv.appendChild(bubbleDiv);
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatboxMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'chat-message bot';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="chat-bubble">
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+
+        function parseUserQuery(query) {
+            // Parse user message to extract: location, max_pois, poi_type
+            const lowerQuery = query.toLowerCase();
+            
+            // Extract number
+            const numberMatch = query.match(/\d+/);
+            const maxPois = numberMatch ? parseInt(numberMatch[0]) : 5;
+            
+            // Extract POI type
+            let poiType = 'all';
+            if (lowerQuery.includes('cafe') || lowerQuery.includes('cà phê') || lowerQuery.includes('ca phe') || lowerQuery.includes('quán') || lowerQuery.includes('quan')) {
+                poiType = 'cafe';
+            } else if (lowerQuery.includes('resort') || lowerQuery.includes('khách sạn') || lowerQuery.includes('khach san') || lowerQuery.includes('hotel')) {
+                poiType = 'resort';
+            } else if (lowerQuery.includes('ngắm cảnh') || lowerQuery.includes('viewpoint') || lowerQuery.includes('view')) {
+                poiType = 'viewpoint';
+            } else if (lowerQuery.includes('nhà hàng') || lowerQuery.includes('nha hang') || lowerQuery.includes('restaurant')) {
+                poiType = 'restaurant';
+            } else if (lowerQuery.includes('bảo tàng') || lowerQuery.includes('museum')) {
+                poiType = 'museum';
+            } else if (lowerQuery.includes('công viên') || lowerQuery.includes('park')) {
+                poiType = 'park';
+            } else if (lowerQuery.includes('di tích') || lowerQuery.includes('monument') || lowerQuery.includes('lịch sử')) {
+                poiType = 'monument';
+            } else if (lowerQuery.includes('tham quan') || lowerQuery.includes('attraction')) {
+                poiType = 'attraction';
+            }
+            
+            // Extract location using better regex and keyword removal
+            let location = query
+                .replace(/\d+/g, '') // Remove numbers
+                .replace(/quán|quan|cafe|cà phê|ca phe|resort|khách sạn|khach san|hotel|ngắm cảnh|viewpoint|nhà hàng|nha hang|restaurant|bảo tàng|museum|công viên|park|di tích|monument|lịch sử|tham quan|attraction/gi, '') // Remove type keywords
+                .replace(/tìm|tim|gợi ý|goi y|g\u1ee3i \u00fd|cho tôi|cho t\u00f4i/gi, '') // Remove action keywords
+                .replace(/\b(ở|o|tại|tai|trong|at|in|near|gần|gan)\b/gi, '') // Remove location prepositions
+                .replace(/\s+/g, ' ') // Normalize spaces
+                .trim();
+            
+            // If location is empty or too short, try alternative parsing
+            if (!location || location.length < 2) {
+                // Try to find location after "ở" or similar
+                const afterPattern = /(?:ở|tại|trong|at|in|near)\s+([a-zA-ZÀ-ỹ\s]+)/i;
+                const match = query.match(afterPattern);
+                if (match && match[1]) {
+                    location = match[1].trim();
+                }
+            }
+            
+            return { location, maxPois, poiType };
+        }
+
+        async function sendChatboxMessage() {
+            const input = document.getElementById('chatboxInput');
+            const sendBtn = document.getElementById('chatboxSend');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addChatMessage(message, true);
+            input.value = '';
+            sendBtn.disabled = true;
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            try {
+                // Try AI-powered parsing first, fallback to regex
+                let location, maxPois, poiType;
+                
+                // Attempt to use Function Calling via FastAPI
+                try {
+                    const aiResponse = await fetch(`${FASTAPI_BACKEND_URL}/api/ai/parse-query`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ query: message })
+                    });
+                    
+                    if (aiResponse.ok) {
+                        const aiData = await aiResponse.json();
+                        console.log('🔍 Full AI Response:', aiData); // Debug log
+                        
+                        if (aiData.success) {
+                            location = aiData.location;
+                            maxPois = aiData.max_pois;
+                            poiType = aiData.poi_type;
+                            console.log(`✅ AI parsing (${aiData.method}):`, { location, maxPois, poiType });
+                            
+                            // Validate extracted data
+                            if (!location || location.trim() === '') {
+                                console.warn('⚠️ AI extracted empty location, falling back to regex');
+                                throw new Error('Empty location from AI');
+                            }
+                        } else {
+                            throw new Error('AI parsing returned unsuccessful');
+                        }
+                    } else {
+                        throw new Error('AI API unavailable');
+                    }
+                } catch (aiError) {
+                    console.log('⚠️ AI parsing failed, using regex fallback:', aiError.message);
+                    // Fallback to local regex parser
+                    const parsed = parseUserQuery(message);
+                    location = parsed.location;
+                    maxPois = parsed.maxPois;
+                    poiType = parsed.poiType;
+                }
+                
+                if (!location) {
+                    removeTypingIndicator();
+                    addChatMessage('❌ Xin lỗi, tôi không tìm thấy tên địa điểm. Vui lòng thử lại với định dạng:<br>"Tìm [số lượng] [loại địa điểm] ở [tên địa điểm]"<br><br>Ví dụ: "Tìm 5 quán cafe ở Paris"');
+                    sendBtn.disabled = false;
+                    return;
+                }
+                
+                // Update main search UI (optional)
+                document.getElementById('locationInput').value = location;
+                document.getElementById('maxPoisInput').value = maxPois;
+                document.getElementById('poiTypeSelect').value = poiType;
+                
+                // Call API
+                const response = await fetch('/api/pois', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        location: location,
+                        max_pois: maxPois,
+                        poi_type: poiType
+                    })
+                });
+                
+                const data = await response.json();
+                
+                removeTypingIndicator();
+                
+                if (!response.ok) {
+                    addChatMessage(`❌ ${data.error || 'Không thể tìm địa điểm'}`);
+                    sendBtn.disabled = false;
+                    return;
+                }
+                
+                // Store POIs
+                currentPOIs = data.pois;
+                
+                // Update map
+                map.setView([data.location.lat, data.location.lon], 13);
+                markers.forEach(marker => map.removeLayer(marker));
+                markers = [];
+                
+                // Add main marker
+                const mainMarker = L.marker([data.location.lat, data.location.lon], { icon: mainIcon })
+                    .addTo(map)
+                    .bindPopup(`<div style="font-weight: 600; color: #667eea;">${data.location.name}</div>`);
+                markers.push(mainMarker);
+                
+                // Create response message
+                const typeNames = {
+                    'cafe': 'quán cafe',
+                    'restaurant': 'nhà hàng',
+                    'resort': 'resort/khách sạn',
+                    'viewpoint': 'điểm ngắm cảnh',
+                    'museum': 'bảo tàng',
+                    'park': 'công viên',
+                    'monument': 'di tích',
+                    'attraction': 'điểm tham quan',
+                    'all': 'địa điểm'
+                };
+                
+                if (data.pois.length === 0) {
+                    addChatMessage(`😔 Không tìm thấy ${typeNames[poiType] || 'địa điểm'} nào ở ${location}. Thử thay đổi loại địa điểm hoặc tăng bán kính tìm kiếm.`);
+                } else {
+                    let responseHTML = `✅ Tìm thấy ${data.pois.length} ${typeNames[poiType] || 'địa điểm'} ở <strong>${location}</strong>:<br><br>`;
+                    
+                    data.pois.forEach((poi, index) => {
+                        // Add POI marker
+                        const poiMarker = L.marker([poi.lat, poi.lon], { icon: poiIcon })
+                            .addTo(map)
+                            .bindPopup(`<strong>${poi.name}</strong><br>📏 ${poi.distance_km} km`);
+                        markers.push(poiMarker);
+                        
+                        // Add POI to chat
+                        responseHTML += `
+                            <div class="poi-suggestion" onclick="focusPOI(${index + 1})">
+                                <h4>${index + 1}. ${poi.name}</h4>
+                                <p>📏 Khoảng cách: ${poi.distance_km} km</p>
+                                <p>📍 ${poi.type}</p>
+                            </div>
+                        `;
+                    });
+                    
+                    responseHTML += '<br><small>💡 Click vào địa điểm để xem trên bản đồ</small>';
+                    addChatMessage(responseHTML);
+                    
+                    // Update POI list in main UI
+                    const typeEmoji = {
+                        'museum': '🏛️', 'attraction': '⭐', 'monument': '🗿',
+                        'viewpoint': '👁️', 'restaurant': '🍽️', 'cafe': '☕',
+                        'hotel': '🏨', 'park': '🌳', 'resort': '🏖️'
+                    };
+                    
+                    let poisHTML = `<h3>📌 ${data.pois.length} ${typeNames[poiType]} gần đây:</h3>`;
+                    data.pois.forEach((poi, index) => {
+                        poisHTML += `
+                            <div class="poi-item" onclick="focusMarker(${index + 1})">
+                                <h3>${index + 1}. ${poi.name}</h3>
+                                <p>📏 ${poi.distance_km} km</p>
+                                <p>${typeEmoji[poi.type] || '📍'} ${poi.type}</p>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('poisList').innerHTML = poisHTML;
+                }
+                
+            } catch (error) {
+                removeTypingIndicator();
+                addChatMessage('❌ Lỗi kết nối. Vui lòng thử lại.');
+                console.error('Chatbox error:', error);
+            }
+            
+            sendBtn.disabled = false;
+        }
+
+        function sendQuickMessage(message) {
+            document.getElementById('chatboxInput').value = message;
+            sendChatboxMessage();
+        }
+
+        function focusPOI(index) {
+            if (markers[index]) {
+                markers[index].openPopup();
+                map.setView(markers[index].getLatLng(), 16);
+                
+                // Visual feedback
+                const markerElement = markers[index].getElement();
+                if (markerElement) {
+                    markerElement.style.animation = 'bounce 0.5s';
+                    setTimeout(() => {
+                        markerElement.style.animation = '';
+                    }, 500);
+                }
+            }
+        }
+
+        // Add bounce animation for markers
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes bounce {
+                0%, 100% { transform: translateY(0); }
+                50% { transform: translateY(-20px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
