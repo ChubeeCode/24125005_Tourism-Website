@@ -216,7 +216,7 @@ ngrok config add-authtoken YOUR_AUTHTOKEN_HERE
 **Bước 4: Chạy FastAPI với Ngrok (Tự động)**
 ```bash
 # Terminal 1 - Chạy script tự động
-cd 24125005_Lab09
+cd 24125005_Tourism-Website
 ./start_with_tunnel.sh
 
 # Script sẽ tự động:
@@ -248,9 +248,9 @@ Output mẫu:
 **Bước 5: Chạy Flask (Terminal 2)**
 ```bash
 # Terminal 2 - Flask web server
-cd 24125005_Lab09
-source ../.venv/bin/activate.fish  # hoặc activate tương ứng
-python app.py
+cd 24125005_Tourism-Website
+source .venv/bin/activate.fish  # hoặc activate tương ứng
+python3 app.py
 ```
 
 **🔧 Cách thủ công (Alternative):**
@@ -266,7 +266,7 @@ NGROK_AUTHTOKEN=your_actual_ngrok_authtoken_here
 **Bước 2: Chạy FastAPI với tunnel**
 ```bash
 # Terminal 1 - FastAPI với Ngrok (sử dụng pyngrok)
-python fastapi_app.py
+python3 fastapi_app.py
 
 # Output sẽ hiển thị public URL:
 # 🌐 Ngrok tunnel created: https://abc123.ngrok-free.app
@@ -276,7 +276,7 @@ python fastapi_app.py
 **Bước 3: Chạy Flask**
 ```bash
 # Terminal 2 - Flask
-python app.py
+python3 app.py
 ```
 
 **✅ Lợi ích của Ngrok:**
@@ -585,7 +585,7 @@ pip install torch torchvision torchaudio --index-url https://download.pytorch.or
 ## 📁 Cấu trúc project
 
 ```
-24125005_Lab09/
+24125005_Tourism-Website/
 ├── app.py                          # Flask main server
 ├── fastapi_app.py                  # FastAPI AI backend
 ├── requirements.txt                # Python dependencies
@@ -763,14 +763,14 @@ Educational project - Computational Thinking Lab09
 ### Khởi động nhanh
 ```bash
 # Terminal 1 - AI Backend
+cd 24125005_Tourism-Website
 source .venv/bin/activate.fish  # hoặc .venv/bin/activate (bash/zsh) hoặc .venv\Scripts\activate (Windows)
-cd 24125005_Lab09
-python fastapi_app.py
+python3 fastapi_app.py
 
 # Terminal 2 - Main Server
+cd 24125005_Tourism-Website
 source .venv/bin/activate.fish  # hoặc .venv/bin/activate (bash/zsh) hoặc .venv\Scripts\activate (Windows)
-cd 24125005_Lab09
-python app.py
+python3 app.py
 
 # Truy cập: http://localhost:5000
 ```

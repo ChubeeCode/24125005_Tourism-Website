@@ -72,9 +72,9 @@
 ### Test 1: FastAPI Local
 ```bash
 # Terminal 1
-cd 24125005_Lab09
-source ../.venv/bin/activate.fish
-python fastapi_app.py
+cd 24125005_Tourism-Website
+source .venv/bin/activate.fish
+python3 fastapi_app.py
 
 # Expected output:
 # ✅ Model loaded: HuggingFaceTB/SmolLM2-1.7B-Instruct
@@ -88,7 +88,7 @@ curl http://localhost:8000/
 ### Test 2: FastAPI + Ngrok (Script)
 ```bash
 # Terminal 1
-cd 24125005_Lab09
+cd 24125005_Tourism-Website
 ./start_with_tunnel.sh
 
 # Expected output:
@@ -104,9 +104,9 @@ curl https://xxx.ngrok-free.dev/
 ### Test 3: Flask + Backend Integration
 ```bash
 # Terminal 2
-cd 24125005_Lab09
-source ../.venv/bin/activate.fish
-python app.py
+cd 24125005_Tourism-Website
+source .venv/bin/activate.fish
+python3 app.py
 
 # Open browser: http://localhost:5000
 # Test chatbox: "Tìm 5 quán cafe ở Paris"

@@ -54,10 +54,10 @@
 
 ## 📁 Cấu trúc Project
 
-**GitHub Repository**: https://github.com/ChubeeCode/24125005_Web
+**GitHub Repository**: https://github.com/ChubeeCode/24125005_Tourism-Website
 
 ```
-24125005_Web/
+24125005_Tourism-Website/
 ├── app.py                      # Flask main server (378 lines)
 ├── fastapi_app.py             # FastAPI AI backend (558 lines) ✅
 ├── templates/
@@ -219,10 +219,10 @@ NGROK_AUTHTOKEN=your_ngrok_token_here
 ### Option 1: Local (2 terminals)
 ```bash
 # Terminal 1: FastAPI
-python fastapi_app.py
+python3 fastapi_app.py
 
 # Terminal 2: Flask
-python app.py
+python3 app.py
 
 # Access: http://localhost:5000
 ```
@@ -234,7 +234,7 @@ python app.py
 # Output: https://xxx.ngrok-free.dev
 
 # Terminal 2: Flask
-python app.py
+python3 app.py
 
 # Access local: http://localhost:5000
 # Access public API: https://xxx.ngrok-free.dev/docs
