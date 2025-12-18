@@ -54,8 +54,10 @@
 
 ## 📁 Cấu trúc Project
 
+**GitHub Repository**: https://github.com/ChubeeCode/24125005_Web
+
 ```
-24125005_Lab09/
+24125005_Web/
 ├── app.py                      # Flask main server (378 lines)
 ├── fastapi_app.py             # FastAPI AI backend (558 lines) ✅
 ├── templates/

@@ -60,18 +60,16 @@ Website du lịch thông minh với tính năng tìm kiếm địa điểm tự 
 
 ## 🚀 Hướng dẫn cài đặt
 
-### Bước 1: Clone project
+### Bước 1: Clone project từ GitHub
 ```bash
-cd /path/to/your/workspace
-# Project của bạn đã có sẵn tại: 24125005_Lab09/
+# Clone repository
+git clone https://github.com/ChubeeCode/24125005_Web.git
+cd 24125005_Web
 ```
 
 ### Bước 2: Tạo Virtual Environment
 ```bash
-# Di chuyển đến thư mục cha
-cd /path/to/Lab09
-
-# Tạo virtual environment
+# Tạo virtual environment trong thư mục project
 python3 -m venv .venv
 
 # Kích hoạt virtual environment
@@ -87,9 +85,6 @@ source .venv/bin/activate
 
 ### Bước 3: Cài đặt Dependencies
 ```bash
-# Di chuyển vào thư mục project
-cd 24125005_Lab09
-
 # Cài đặt các thư viện cần thiết
 pip install -r requirements.txt
 

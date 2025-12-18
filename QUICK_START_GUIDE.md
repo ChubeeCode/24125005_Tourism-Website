@@ -2,10 +2,11 @@
 
 ## 📦 Cài đặt nhanh (5 phút)
 
-### 1. Setup Environment
+### 1. Clone Repository
 ```bash
-# Di chuyển đến thư mục cha
-cd /path/to/Lab09
+# Clone project từ GitHub
+git clone https://github.com/ChubeeCode/24125005_Web.git
+cd 24125005_Web
 
 # Tạo virtual environment
 python3 -m venv .venv
@@ -18,7 +19,6 @@ source .venv/bin/activate
 .venv\Scripts\activate
 
 # Cài đặt dependencies
-cd 24125005_Lab09
 pip install -r requirements.txt
 ```
 
@@ -41,15 +41,13 @@ cp .env.example .env
 **Option A: Local Only (2 terminals)**
 ```bash
 # Terminal 1 - FastAPI Backend
-cd 24125005_Lab09
-source ../.venv/bin/activate.fish
+source .venv/bin/activate.fish
 python fastapi_app.py
 # Chờ model load (1-3 phút lần đầu)
 # ✅ Model loaded: HuggingFaceTB/SmolLM2-1.7B-Instruct
 
 # Terminal 2 - Flask Web Server
-cd 24125005_Lab09
-source ../.venv/bin/activate.fish
+source .venv/bin/activate.fish
 python app.py
 
 # Truy cập: http://localhost:5000
@@ -61,13 +59,11 @@ python app.py
 ngrok config add-authtoken YOUR_NGROK_TOKEN
 
 # Bước 2: Terminal 1 - Run script tự động
-cd 24125005_Lab09
 ./start_with_tunnel.sh
 # ✅ Public URL: https://xxx.ngrok-free.dev
 
 # Bước 3: Terminal 2 - Flask
-cd 24125005_Lab09
-source ../.venv/bin/activate.fish
+source .venv/bin/activate.fish
 python app.py
 
 # Truy cập local: http://localhost:5000
