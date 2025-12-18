@@ -60,38 +60,36 @@ Website du lịch thông minh với tính năng tìm kiếm địa điểm tự 
 
 ## 🚀 Hướng dẫn cài đặt
 
-### Bước 1: Clone project từ GitHub
+> 💡 **Xem hướng dẫn nhanh:** Đọc file `QUICK_START_GUIDE.md` để cài đặt trong 10 phút!
+
+### Bước 1: Clone project
 ```bash
-# Clone repository
-git clone https://github.com/ChubeeCode/24125005_Web.git
-cd 24125005_Web
+git clone https://github.com/ChubeeCode/24125005_Tourism-Website.git
+cd 24125005_Tourism-Website
 ```
 
 ### Bước 2: Tạo Virtual Environment
 ```bash
-# Tạo virtual environment trong thư mục project
+# Tạo virtual environment
 python3 -m venv .venv
 
 # Kích hoạt virtual environment
-# Trên Linux/Mac với fish shell:
+# Linux/Mac với fish shell:
 source .venv/bin/activate.fish
 
-# Trên Linux/Mac với bash/zsh:
+# Linux/Mac với bash/zsh:
 source .venv/bin/activate
 
-# Trên Windows:
+# Windows:
 .venv\Scripts\activate
 ```
 
 ### Bước 3: Cài đặt Dependencies
 ```bash
-# Cài đặt các thư viện cần thiết
 pip install -r requirements.txt
-
-# Lưu ý: Quá trình cài đặt có thể mất 5-10 phút
-# PyTorch (torch) sẽ tải ~2GB dữ liệu
-# Model AI (~3.4GB) sẽ tự động tải khi chạy lần đầu
 ```
+
+⏱️ Lưu ý: Quá trình cài đặt có thể mất 5-10 phút. PyTorch sẽ tải ~2GB dữ liệu.
 
 #### Dependencies chính:
 - `Flask 3.0.0` - Web framework
@@ -104,57 +102,59 @@ pip install -r requirements.txt
 
 ### Bước 4: Cấu hình API Keys
 
-#### 4.1. Firebase Setup
-1. Truy cập [Firebase Console](https://console.firebase.google.com/)
-2. Tạo project mới hoặc chọn project có sẵn
-3. Vào **Project Settings** > **Service Accounts**
-4. Click **Generate New Private Key**
-5. Lưu file JSON vừa tải về thành `firebase-credentials.json` trong thư mục project
-6. Vào **Authentication** > **Sign-in method** > Enable **Google**
+> 📖 **Chi tiết:** Xem file `QUICK_START_GUIDE.md` để có hướng dẫn từng bước với hình ảnh
 
-#### 4.2. OpenWeather API Key
-1. Đăng ký tài khoản tại [OpenWeather](https://openweathermap.org/api)
-2. Tạo API key miễn phí (Free tier)
-3. Lưu API key để dùng ở bước tiếp theo
-
-#### 4.3. Hugging Face API Key (Optional - cải thiện AI)
-1. Đăng ký tại [Hugging Face](https://huggingface.co/)
-2. Vào **Settings** > **Access Tokens**
-3. Tạo token mới với quyền `read`
-
-#### 4.4. Tạo file .env
+#### 4.1. Tạo file .env
 ```bash
-# Copy template
 cp .env.example .env
-
-# Chỉnh sửa file .env
-nano .env
-# Hoặc dùng editor bạn thích: code .env, vim .env, etc.
 ```
 
-Nội dung file `.env`:
+#### 4.2. Firebase Setup (Bắt buộc cho Google Login)
+
+**Lấy Service Account Credentials:**
+1. Truy cập [Firebase Console](https://console.firebase.google.com/)
+2. Chọn/Tạo project
+3. **Project Settings** ⚙️ > **Service Accounts** > **Generate New Private Key**
+4. Đổi tên file JSON tải về thành `firebase-credentials.json`
+5. Đặt file vào thư mục project
+
+**Lấy Firebase Config cho .env:**
+1. **Project Settings** > **General** > Scroll xuống **Your apps**
+2. Click Web app hoặc **Add app** nếu chưa có
+3. Copy các giá trị và điền vào `.env`:
 ```env
-# OpenWeather API Key (Bắt buộc)
-OPENWEATHER_API_KEY=your_openweather_api_key_here
-
-# Hugging Face API Key (Optional - nếu muốn dùng cloud API)
-HUGGING_FACE_API_KEY=your_huggingface_api_key_here
-
-# Flask Secret Key (Tự động generate hoặc đặt tùy ý)
-FLASK_SECRET_KEY=your-super-secret-key-change-this
-
-# Ngrok Tunnel (Optional - để public API ra internet)
-USE_NGROK=false
-NGROK_AUTHTOKEN=your_ngrok_authtoken_here
+FIREBASE_API_KEY="your_api_key"
+FIREBASE_AUTH_DOMAIN="your-project.firebaseapp.com"
+FIREBASE_PROJECT_ID="your-project-id"
+FIREBASE_STORAGE_BUCKET="your-project.firebasestorage.app"
+FIREBASE_MESSAGING_SENDER_ID="123456789"
+FIREBASE_APP_ID="1:123456789:web:abcdef"
+FIREBASE_MEASUREMENT_ID="G-XXXXXXXXXX"
 ```
+
+**Bật Google Authentication:**
+1. **Authentication** > **Sign-in method** > Click **Google**
+2. **Enable** và thêm email support
+3. **Save**
+
+**Thêm Authorized Domain:**
+1. **Authentication** > **Settings** > **Authorized domains**
+2. Đảm bảo `localhost` có trong danh sách
+
+#### 4.3. OpenWeather API Key (Optional - cho thông tin thời tiết)
+1. Đăng ký miễn phí tại [OpenWeather](https://openweathermap.org/api)
+2. Tạo API key (Free tier: 1000 calls/day)
+3. Thêm vào `.env`:
+```env
+OPENWEATHER_API_KEY="your_openweather_api_key_here"
+```
+
+⚠️ **Không có OpenWeather key:** Website vẫn chạy bình thường, chỉ thiếu tính năng thời tiết.
 
 ### Bước 5: Kiểm tra cấu hình
 ```bash
-# Kiểm tra file firebase-credentials.json có tồn tại không
-ls -lh firebase-credentials.json
-
-# Kiểm tra file .env
-cat .env
+# Kiểm tra files cần thiết
+ls -lh firebase-credentials.json .env
 ```
 
 ---
@@ -167,39 +167,22 @@ cat .env
 
 **Terminal 1 - FastAPI AI Backend:**
 ```bash
-# Kích hoạt virtual environment
-# Trên Linux/Mac với fish shell:
-source .venv/bin/activate.fish
-# Trên Linux/Mac với bash/zsh:
-source .venv/bin/activate
-# Trên Windows:
-.venv\Scripts\activate
+cd 24125005_Tourism-Website
+source .venv/bin/activate.fish  # hoặc .venv/bin/activate (bash/zsh)
+python3 fastapi_app.py
 
-# Di chuyển vào thư mục project
-cd 24125005_Lab09
-
-# Chạy FastAPI server
-python fastapi_app.py
-
-# Server sẽ chạy tại http://localhost:8000
-# Log: "Model loaded: HuggingFaceTB/SmolLM2-1.7B-Instruct"
+# Đợi cho đến khi thấy:
+# INFO:     Uvicorn running on http://0.0.0.0:8000
 ```
 
-**Terminal 2 - Flask Main Server:**
+**Terminal 2 - Flask Web Server:**
 ```bash
-# Kích hoạt virtual environment (tương tự terminal 1)
-# Linux/Mac fish:
-source .venv/bin/activate.fish
-# Linux/Mac bash/zsh:
-source .venv/bin/activate
-# Windows:
-.venv\Scripts\activate
+cd 24125005_Tourism-Website
+source .venv/bin/activate.fish  # hoặc .venv/bin/activate (bash/zsh)
+python3 app.py
 
-# Di chuyển vào thư mục project
-cd 24125005_Lab09
-
-# Chạy Flask server
-python app.py
+# Đợi cho đến khi thấy:
+# * Running on http://127.0.0.1:5000
 
 # Server sẽ chạy tại http://localhost:5000
 ```
