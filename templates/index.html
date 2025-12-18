@@ -1732,11 +1732,19 @@
                         console.log('✅ Got current position:', { lat, lon });
                         
                         // Reverse geocode to get location name
-                        const geoResponse = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+                        const geoResponse = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`);
                         const geoData = await geoResponse.json();
                         
-                        location = geoData.address.city || geoData.address.town || geoData.address.village || geoData.display_name;
-                        console.log('📍 Current location:', location);
+                        // Priority: city > town > village > county > state
+                        location = geoData.address.city || 
+                                  geoData.address.town || 
+                                  geoData.address.village || 
+                                  geoData.address.county ||
+                                  geoData.address.state ||
+                                  'Vị trí hiện tại';
+                        
+                        console.log('📍 Current location name:', location);
+                        console.log('📍 Full address:', geoData.display_name);
                         
                         removeTypingIndicator();
                         addChatMessage(`📍 Vị trí hiện tại: ${location}`);
